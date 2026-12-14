@@ -1,2 +1,5 @@
+# D：整合及共用執行環境依賴
+# Python 版本：3.11（共同規格，詳見 README.md）
+# 如需新增套件，先和全組確認並更新本檔及 README.md。
 pandas>=2.0
 matplotlib>=3.7

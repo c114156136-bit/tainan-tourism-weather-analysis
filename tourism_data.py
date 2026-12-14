@@ -1,16 +1,30 @@
-from pathlib import Path
+# 臺南市觀光景點人潮與天氣關聯分析－觀光資料
+# ========================================
+# A：觀光資料蒐集及欄位整理（tourism_data.py）
+# 本檔目前僅為小組規格備註，尚未實作。
+# ========================================
 
-import pandas as pd
+# 一、負責功能
+# 1. 尋找並記錄臺南市觀光景點每月遊客人次來源及網址。
+# 2. 蒐集近三年約 5 個景點的月資料；景點名單依資料可得性確認後公告全組。
+# 3. 記錄資料來源、取得日期、統計口徑、期間及轉換方式。
+# 4. 將資料整理成 data/tourism.csv，不在本模組自行補造缺漏數值。
 
+# 二、統一 CSV 欄位及順序
+# attraction_name,year,month,visitors
+# attraction_name：景點名稱，文字；同一景點名稱需保持一致。
+# year：西元年整數。
+# month：1–12 整數。
+# visitors：該景點該月遊客人次，非負整數。
+# 一列代表一個景點的一個月份；唯一鍵為 attraction_name + year + month。
+# CSV 使用 UTF-8，不輸出索引欄；缺失值留空，不以 0 代替。
 
-REQUIRED_COLUMNS = {"attraction_name", "year", "month", "visitors"}
+# 三、預定函式介面
+# load_tourism_data(path) -> pandas.DataFrame
+# path：CSV 檔案路徑。
+# 回傳欄位及順序：attraction_name, year, month, visitors。
+# 欄位不符、無法讀取或資料格式錯誤時，需提供清楚錯誤資訊。
 
-
-def load_tourism_data(path="data/tourism.csv"):
-    """Load monthly attraction visitor counts from a CSV file."""
-    path = Path(path)
-    data = pd.read_csv(path)
-    missing = REQUIRED_COLUMNS - set(data.columns)
-    if missing:
-        raise ValueError(f"觀光資料缺少必要欄位：{', '.join(sorted(missing))}")
-    return data
+# 四、跨組共同規則
+# 年份及月份採西元年及 1–12 月，使用英文 snake_case 欄位名稱。
+# 不得自行更改欄位、單位或景點名稱定義；資料異常先記錄並和 B 確認。

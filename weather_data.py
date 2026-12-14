@@ -1,16 +1,30 @@
-from pathlib import Path
+# 臺南市觀光景點人潮與天氣關聯分析－天氣資料
+# ========================================
+# A：天氣資料蒐集及欄位整理（weather_data.py）
+# 本檔目前僅為小組規格備註，尚未實作。
+# ========================================
 
-import pandas as pd
+# 一、負責功能
+# 1. 尋找並記錄臺南市近三年每月氣溫及降雨資料來源、網址與取得日期。
+# 2. 記錄使用的氣象測站或代表區域、統計口徑及資料轉換方式。
+# 3. 將資料整理成 data/weather.csv；不可將不同測站或不同口徑混在一起而不註明。
+# 4. 不在本模組自行補造缺漏數值；缺失值留空。
 
+# 二、統一 CSV 欄位及順序
+# year,month,average_temperature_c,rainfall_mm
+# year：西元年整數。
+# month：1–12 整數。
+# average_temperature_c：每月平均氣溫，攝氏度，數值。
+# rainfall_mm：每月降雨量，毫米，非負數值。
+# 一列代表一個月；唯一鍵為 year + month。
+# CSV 使用 UTF-8，不輸出索引欄；缺失值留空，不以 0 代替。
 
-REQUIRED_COLUMNS = {"year", "month", "average_temperature_c", "rainfall_mm"}
+# 三、預定函式介面
+# load_weather_data(path) -> pandas.DataFrame
+# path：CSV 檔案路徑。
+# 回傳欄位及順序：year, month, average_temperature_c, rainfall_mm。
+# 欄位不符、無法讀取或資料格式錯誤時，需提供清楚錯誤資訊。
 
-
-def load_weather_data(path="data/weather.csv"):
-    """Load monthly temperature and rainfall observations from a CSV file."""
-    path = Path(path)
-    data = pd.read_csv(path)
-    missing = REQUIRED_COLUMNS - set(data.columns)
-    if missing:
-        raise ValueError(f"天氣資料缺少必要欄位：{', '.join(sorted(missing))}")
-    return data
+# 四、跨組共同規則
+# 年份及月份採西元年及 1–12 月，使用英文 snake_case 欄位名稱。
+# 氣溫使用攝氏度、降雨量使用毫米；來源口徑需可追溯並提供給 B、C。
