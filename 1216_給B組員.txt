@@ -1,15 +1,5 @@
-我這邊的統計分析程式已經先完成了，為了方便之後串接，想先跟你確認一下整合後的 final_data.csv 欄位格式。
+我目前完成統計分析程式更新，並且使用B最新的 final_data.csv 進行測試，統計分析功能皆可正常執行，等全部整合完畢後，再一起進行最終測試。
 
-需要包含以下欄位：
+B 的部分目前需要將資料清理與整合程式封裝成 clean_and_merge() 函式，以便主程式呼叫。
 
-attraction：景點名稱
-category：景點類型
-year：西元年份
-month：月份
-visitors：遊客人次
-station_id：氣象測站代碼
-temperature：平均氣溫（°C）
-rainfall：每月降雨量（mm）
-
-每個景點每年每月一筆資料，年份使用西元，月份使用 1～12 的整數，缺失值先保留空白，不要直接填成 0。
-如果欄位格式或研究期間有需要調整的地方，再先跟我說一下，這樣我們之後串接比較不會出現問題。
+D 的部分需要確認 visualization.py 的欄位名稱與共同 README 規格一致，並完成 PyQt6 介面及主程式串接。另外，麻煩確認 feature/analysis-update 分支的 Pull Request 並將更新合併至 main。
