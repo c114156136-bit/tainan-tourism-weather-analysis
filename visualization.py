@@ -31,8 +31,6 @@
 # D：資料視覺化（visualization.py）
 # ========================================
 
-# 臺南市觀光景點人潮與天氣關聯分析
-# D：資料視覺化（visualization.py）
 
 from pathlib import Path
 import warnings
@@ -102,11 +100,13 @@ def create_charts(data, results, output_dir) -> list[Path]:
 
         if not attraction.empty:
             fig, ax = plt.subplots(figsize=(10, 6))
+            # 將人次換算成百萬人，避免座標軸出現 1e6 科學記號。
+            visitors_million = attraction["total_visitors"] / 1_000_000
             ax.bar(attraction["attraction_name"].astype(str),
-                   attraction["total_visitors"])
+                   visitors_million)
             ax.set_title("臺南市各觀光景點總遊客人次")
             ax.set_xlabel("觀光景點")
-            ax.set_ylabel("遊客人次（人次）")
+            ax.set_ylabel("遊客人次（百萬人）")
             ax.tick_params(axis="x", labelrotation=25)
             _save_figure(fig, output_dir / "visitors_by_attraction.png")
             chart_paths.append(output_dir / "visitors_by_attraction.png")
@@ -171,4 +171,3 @@ def create_charts(data, results, output_dir) -> list[Path]:
         print(f"  - {path}")
 
     return chart_paths
-
