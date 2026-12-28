@@ -1,68 +1,136 @@
 # 臺南市觀光景點人潮與天氣關聯分析
 
-## 一、專題介紹
-以臺南市約 5 個觀光景點為對象，整理近三年月觀光人次與天氣資料，進行資料整合、統計分析及視覺化。本 Repository 目前只放置小組分工、檔案用途及共同規格；尚未實作功能，也沒有實際觀光或天氣資料。
+## 一、專題簡介
+本專題以臺南市五個觀光景點為研究對象，使用 2023 至 2025 年每月觀光人次及歷史天氣資料，分析不同景點、月份、年度的人潮變化，以及平均氣溫、降雨量與遊客人次之間的關聯。
 
-## 二、開發環境
-- Python：3.11
-- Pandas：資料整理及分析
-- Matplotlib：資料視覺化
-- CSV：交換及儲存資料
-- 開發工具：VS Code
-- 版本管理：GitHub
+本專題以 Python 資料分析為核心，並使用 PyQt6 建立桌面操作介面，方便使用者篩選景點與年份、切換圖表及查看統計結果。圖形介面是分析成果的操作方式，並非取代資料分析流程。
 
-套件統一依照 `requirements.txt` 安裝。需要新增或更換套件時，先和 D 確認並同步更新此檔案。
+## 二、開發環境與套件
+- Python 3.10 以上（建議 Python 3.11）
+- PyQt6：桌面圖形介面
+- Pandas、NumPy：資料處理及統計
+- Matplotlib：圖表繪製
+- CSV：資料儲存
+- Visual Studio Code：程式編輯及執行
+- GitHub：版本管理及組員協作
 
-## 三、四人分工
-- A：`tourism_data.py`、`weather_data.py`、`data/tourism.csv`、`data/weather.csv`（觀光及天氣資料來源、蒐集與欄位整理）
-- B：`clean_data.py`、`data/final_data.csv`（清理、檢查及資料整合）
-- C：`analysis.py`（統計分析及分析結果格式）
-- D：`main.py`、`visualization.py`、`requirements.txt`（主程式流程、圖表及整合）
+安裝套件：
 
-各檔案的工作內容及預定函式介面，請查看該檔案最上方的註解。`README.md` 由全組共同維護；修改共用欄位或介面規格前先通知全組，並由 D 更新文件。
+```powershell
+python -m pip install -r requirements.txt
+```
 
-## 四、共同資料格式
-1. 檔案編碼統一使用 UTF-8；CSV 不輸出 Pandas 索引欄。
-2. 欄位名稱統一使用英文 `snake_case`，不可自行翻譯、改名或增加未討論的必要欄位。
-3. 年份使用西元年整數，月份使用 1–12 整數；月份資料一律以「年份＋月份」代表。
-4. 觀光資料每列代表一個景點的一個月份；`attraction_name + year + month` 必須唯一。
-5. 天氣資料每列代表一個月份；`year + month` 必須唯一。天氣資料來源、測站或代表區域由 A 記錄，分析期間不可任意混用不同定義。
-6. `visitors` 為非負整數，單位為人次；`average_temperature_c` 單位為攝氏度；`rainfall_mm` 單位為毫米，皆使用數值欄位。
-7. 缺失值留空，不可用 0 代替；0 表示實際觀測為零。分析相關係數時使用該項分析所需欄位皆有值的資料列。
-8. 發現重複鍵、異常值或欄位定義不一致時，先記錄並回報，不可自行任意刪除或改值。資料來源、下載日期、統計口徑及任何轉換方式由 A/B 記錄於程式註解或來源說明。
+## 三、專案架構
 
-## 五、統一 CSV 欄位
-- `data/tourism.csv`：`attraction_name,year,month,visitors`
-- `data/weather.csv`：`year,month,average_temperature_c,rainfall_mm`
-- `data/final_data.csv`：`attraction_name,year,month,visitors,average_temperature_c,rainfall_mm`
+```text
+tainan-tourism-weather-analysis-main/
+├─ main.py                 # D：PyQt6 主視窗及整體流程
+├─ tourism_data.py         # A：觀光資料讀取
+├─ weather_data.py         # A：天氣資料讀取
+├─ clean_data.py           # B：資料清理與整合
+├─ analysis.py             # C：統計分析及相關係數
+├─ visualization.py        # D：輸出統計圖表
+├─ requirements.txt        # 套件清單
+├─ data/
+│  ├─ tourism.csv          # 原始觀光資料（180 筆）
+│  ├─ weather.csv          # 原始天氣資料（36 筆）
+│  └─ final_data.csv       # B 整合後資料（180 筆）
+└─ charts/                 # 執行後輸出的 PNG 圖表
+```
 
-整合資料以觀光資料為主表，依 `year + month` 左連接天氣資料；沒有對應天氣值時保留觀光資料列，天氣欄位留空。三份 CSV 目前只有欄位標題，不含範例或實際資料。
+## 四、模組整合流程
+1. A：`tourism_data.load_tourism_data()` 讀取 `tourism.csv`；`weather_data.load_weather_data()` 讀取 `weather.csv`。
+2. B：`clean_data.clean_and_merge(tourism, weather)` 檢查欄位、格式、缺失值、重複鍵及異常數值，再依 `year`、`month` 左連接。
+3. B：輸出 `data/final_data.csv`，共同欄位為 `attraction_name`、`year`、`month`、`visitors`、`average_temperature_c`、`rainfall_mm`。
+4. C：`analysis.analyze_data(final_data)` 回傳 `attraction_totals`、`monthly_totals`、`yearly_totals`、`weather_correlations`。
+5. D：`visualization.create_charts()` 輸出四張統計圖；`MainWindow` 提供篩選、圖表切換及統計結果。
 
-## 六、統一程式介面
-- A：`load_tourism_data(path) -> pandas.DataFrame`、`load_weather_data(path) -> pandas.DataFrame`。輸入 CSV 欄位必須符合上述規格。
-- B：`clean_and_merge(tourism, weather) -> pandas.DataFrame`。輸出欄位及順序必須與 `data/final_data.csv` 一致。
-- C：`analyze_data(data) -> dict[str, pandas.DataFrame]`。回傳鍵固定為 `attraction_totals`、`monthly_totals`、`yearly_totals`、`weather_correlations`；各結果欄位詳見 `analysis.py`。
-- D：`create_charts(data, results, output_dir) -> list[pathlib.Path]`。使用 B 的整合資料及 C 的分析結果，輸出圖表檔案路徑。
-- D：`main.py` 負責依序呼叫 A、B、C、D 的介面，不在主程式重複實作各模組功能。
+## 五、圖表與介面功能
 
-函式名稱、參數、回傳型別、回傳欄位及欄位順序都屬共用規格；需要調整時先通知相關組員並同步更新所有文件及呼叫端。
+### 圖表輸出
+- `visitors_by_attraction.png`：五個景點總人次比較，縱軸以百萬人次呈現。
+- `monthly_visitor_trend.png`：2023–2025 年每月總遊客人次折線圖。
+- `temperature_vs_visitors.png`：平均氣溫與遊客人次散佈圖。
+- `rainfall_vs_visitors.png`：降雨量與遊客人次散佈圖。
 
-## 七、統一分析與圖表定義
-1. 景點總人次：依景點加總 `visitors`。
-2. 月份趨勢：依月份彙整跨年度平均月人次；另以年份、月份呈現每月總人次，避免把不同年份混成同一時間序列。
-3. 年度趨勢：依年份加總 `visitors`。
-4. 天氣關聯：分別計算平均氣溫、降雨量與 `visitors` 的 Pearson 相關係數；相關性不代表因果關係。
-5. 圖表預定為景點總人次長條圖、年月人次折線圖、降雨量與人次散佈圖；圖檔放入 `charts/`，不可提交含個人或未核實資料的圖表。
+### PyQt6 操作介面
+- 景點篩選：全部景點或指定景點。
+- 年份篩選：全部年份、2023、2024 或 2025。
+- 圖表切換：景點總人次、年月趨勢、年度比較、氣溫散佈、降雨散佈。
+- 統計卡片：篩選後總人次、平均每月人次、最高單月總人次、有效月份數。
+- 統計結果：顯示平均氣溫及降雨量與遊客人次的 Pearson 相關係數。
 
-## 八、GitHub 合作規則
-1. 各組員使用自己的分支開發，不直接修改 `main`。
-2. 修改前先確認負責檔案及共用規格；不要覆蓋其他組員尚未合併的工作。
-3. 完成後自行檢查，再 Commit、Push 並提出 Pull Request，由 D 協助整合。
-4. Pull Request 說明修改內容、涉及檔案及尚未完成事項。
-5. 不提交個人環境、快取、臨時檔案或未取得授權的資料。
+## 六、執行方式
+在 VS Code 開啟本專案資料夾，確認終端機目前位置就是含有 `main.py` 與 `requirements.txt` 的資料夾，再執行：
 
-## 九、程式交付規定
-1. 先依本文件及檔案註解實作自己負責的部分。
-2. 交付前確認 CSV 欄位、函式介面及整合規格沒有自行變更。
-3. 資料來源、缺漏及清理決策需可追溯；未完成事項明確註記。
-4. 提出 Pull Request 後由組員共同確認整合結果。
+```powershell
+python -m pip install -r requirements.txt
+python main.py
+```
+
+注意：如果解壓縮後外層資料夾內還有一層 `tainan-tourism-weather-analysis-main`，請先進入內層資料夾再執行指令。
+
+## 七、系統測試操作說明
+
+本專題採用人工操作方式進行系統測試，不另外提供自動測試程式。
+
+### 7.1 啟動介面測試
+
+```powershell
+python main.py
+```
+
+預期結果：成功開啟 PyQt6 主視窗，且不出現資料載入錯誤視窗。
+
+### 7.2 景點篩選測試
+1. 景點選擇「全部景點」，確認長條圖顯示五個景點。
+2. 改選「赤崁樓」，確認圖表及統計卡片更新為該景點資料。
+3. 再改選其他景點，確認不會沿用前一個景點的統計結果。
+
+### 7.3 年份篩選測試
+1. 年份選擇「全部年份」，確認呈現 2023–2025 年資料。
+2. 改選「2023」，確認年月折線圖只顯示 2023 年。
+3. 依序測試 2024、2025，確認圖表與統計數字會跟著更新。
+
+### 7.4 組合篩選測試
+1. 景點選「奇美博物館」。
+2. 年份選「2024」。
+3. 確認畫面只使用奇美博物館 2024 年資料。
+4. 將條件改回全部景點及全部年份，確認資料恢復。
+
+### 7.5 圖表切換測試
+依序切換五種圖表：
+1. 景點總人次長條圖。
+2. 年月人次折線圖。
+3. 年度人次比較圖。
+4. 平均氣溫與人次散佈圖。
+5. 降雨量與人次散佈圖。
+
+確認每張圖表的標題、座標軸名稱及單位正確。氣溫散佈圖的橫軸為 °C；降雨散佈圖的橫軸為毫米；人次單位為人次。
+
+### 7.6 統計結果測試
+1. 切換景點或年份，確認總人次、平均每月人次、最高單月總人次及有效月份數同步更新。
+2. 確認畫面有顯示平均氣溫及降雨量的 Pearson 相關係數。
+3. 確認降雨量缺值沒有被當成 0，且畫面提醒相關不代表因果。
+
+### 7.7 輸出檔案測試
+執行後確認以下檔案存在：
+- `data/final_data.csv`
+- `charts/visitors_by_attraction.png`
+- `charts/monthly_visitor_trend.png`
+- `charts/temperature_vs_visitors.png`
+- `charts/rainfall_vs_visitors.png`
+
+### 7.8 錯誤處理測試
+1. 先關閉程式。
+2. 將 `data/weather.csv` 暫時改名為 `weather_test.csv`。
+3. 執行 `python main.py`。
+4. 預期系統顯示「資料載入失敗」訊息，指出找不到天氣資料檔。
+5. 測試完成後，務必將檔名改回 `weather.csv`。
+
+## 八、資料處理注意事項
+- 觀光資料 180 筆；天氣資料 36 筆；正常整合後為 180 筆。
+- 原始天氣資料有 5 個月份缺少降雨量；每月對應 5 個景點，因此整合資料有 25 筆降雨量缺失值。
+- 缺失值（NaN）不等於 0，程式保留缺失值，計算降雨量相關係數及繪製降雨散佈圖時才排除無效配對。
+- Pearson 相關係數僅描述資料的線性關聯，不代表天氣是人潮變化的唯一原因。
+- 若要重新讀取 CSV，請關閉視窗後重新執行 `python main.py`；介面上的「重新整理」只更新目前已載入資料的圖表與統計。
