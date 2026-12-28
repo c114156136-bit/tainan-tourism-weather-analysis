@@ -243,6 +243,41 @@ def analyze_group_monthly_average(df):
     return monthly.groupby('month')['total_visitors'].agg(
         average_total_visitors='mean', valid_years='count').reset_index()
 
+def analyze_yearly_excluding_chikan(df):
+    """比較全部景點與排除赤崁樓的年度人次及成長率。"""
+
+    columns = [
+        'year', 'all_attractions', 'excluding_chikan',
+        'all_growth_rate', 'excluding_chikan_growth_rate'
+    ]
+
+    if not df['attraction'].eq('赤崁樓').any():
+        return pd.DataFrame(columns=columns)
+
+    years = pd.Index(range(2023, 2026), name='year')
+
+    def yearly_totals(data):
+        total = data.groupby('year')['visitors'].sum(min_count=1)
+        count = data.groupby('year')['visitors'].count()
+        expected = data['attraction'].nunique() * 12
+        return total.where(count.eq(expected)).reindex(years)
+
+    result = pd.DataFrame({
+        'all_attractions': yearly_totals(df),
+        'excluding_chikan': yearly_totals(
+            df[df['attraction'] != '赤崁樓']
+        )
+    })
+
+    for source, target in [
+        ('all_attractions', 'all_growth_rate'),
+        ('excluding_chikan', 'excluding_chikan_growth_rate')
+    ]:
+        result[target] = (
+            result[source].pct_change(fill_method=None) * 100
+        ).where(result[source].shift().gt(0))
+
+    return result.reset_index().round(2)
 
 def run_all_analysis(df, category_map=None):
     """進階分析入口。保留舊版的輸出格式；不影響小組 analyze_data() 契約。"""
@@ -254,6 +289,7 @@ def run_all_analysis(df, category_map=None):
         'monthly_average': analyze_monthly_average(df),
         'group_monthly_average': analyze_group_monthly_average(df),
         'yearly_summary': calculate_growth_rate(df),
+        'yearly_excluding_chikan': analyze_yearly_excluding_chikan(df),
         'peak_offpeak': analyze_peak_offpeak(df),
         'correlation_results': analyze_correlation(df),
         'correlation_comparison': compare_attractions(df),
