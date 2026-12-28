@@ -37,10 +37,9 @@ https://www.cwa.gov.tw/V8/C/C/Statistics/monthlydata.html
 2023-02、03、11，2024-01，2025-10 降水為 T（微量），無確切數值，
 數值欄留空以免誤作實測零，分析降雨相關時排除，氣溫分析仍可使用。
 """
-import re
-from urllib.request import urlopen
-
 import pandas as pd
+import requests
+from bs4 import BeautifulSoup
 
 COLUMNS = ['year', 'month', 'average_temperature_c', 'rainfall_mm']
 
@@ -82,12 +81,15 @@ def collect_weather() -> pd.DataFrame:
     base = "https://www.cwa.gov.tw/V8/C/C/Statistics/MonthlyData/MOD/"
     for year in range(2023, 2026):
         for month in range(1, 13):
-            with urlopen(f"{base}{year}_{month}.html", timeout=60) as response:
-                html = response.read().decode("utf-8")
-            rows = [[re.sub("<[^>]*>", "", cell).strip() for cell in
-                     re.findall(r"<t[hd]\b[^>]*>(.*?)</t[hd]>", row, re.S | re.I)]
-                    for row in html.split("</tr>")]
-            stations = [r for r in rows if r and r[0] == "臺南"]
+            url = f"{base}{year}_{month}.html"
+            with requests.get(url, timeout=60) as response:
+                response.raise_for_status()
+                soup = BeautifulSoup(response.content, "html.parser", from_encoding="utf-8")
+            stations = []
+            for row in soup.find_all("tr"):
+                cells = row.find_all(["th", "td"], recursive=False)
+                if cells and cells[0].get_text(strip=True) == "臺南":
+                    stations.append([cell.get_text(strip=True) for cell in cells])
             if len(stations) != 1 or len(stations[0]) < 5:
                 raise ValueError(f"{year}-{month} 臺南站資料缺漏、重複或欄位異常")
             station = stations[0]
