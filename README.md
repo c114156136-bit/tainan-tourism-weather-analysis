@@ -36,7 +36,7 @@ tainan-tourism-weather-analysis-main/
 │  ├─ weather.csv          # 原始天氣資料（36 筆）
 │  └─ final_data.csv       # B 整合後資料（180 筆）
 └─ charts/                 # 執行後輸出的 PNG 圖表
-```
+
 
 ## 四、模組整合流程
 1. A：`tourism_data.load_tourism_data()` 讀取 `tourism.csv`；`weather_data.load_weather_data()` 讀取 `weather.csv`。
